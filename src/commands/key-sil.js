@@ -1,7 +1,8 @@
-import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { confirmRow } from '../discord/confirm.js';
-import { COLORS, licenseEmbed } from '../discord/embeds.js';
+import { COLORS, licenseModel } from '../discord/embeds.js';
 import { logAction } from '../discord/log.js';
+import { sendView } from '../discord/ui.js';
 import { keyOption } from './shared.js';
 
 export default {
@@ -17,21 +18,22 @@ export default {
 
   async execute(interaction, cg) {
     const license = await cg.findLicense(interaction.options.getString('anahtar', true));
-    await interaction.editReply({
-      embeds: [licenseEmbed(license, { color: COLORS.warn, title: `🗑 ${license.key} silinsin mi?` })],
-      components: [confirmRow('cg-sil', [license.lid], interaction.user.id, 'Evet, sil')],
+    await sendView(interaction, interaction.user.id, {
+      model: licenseModel(license, { color: COLORS.warn, title: `🗑 ${license.key} silinsin mi?` }),
+      rows: [confirmRow('cg-sil', [license.lid], interaction.user.id, 'Evet, sil')],
     });
   },
 
   async onComponent(interaction, cg, [action, lid]) {
     await interaction.deferUpdate();
     if (action === 'iptal') {
-      return interaction.editReply({ content: 'İptal edildi.', embeds: [], components: [] });
+      return sendView(interaction, interaction.user.id, {
+        model: { color: COLORS.info, description: 'İptal edildi.' },
+      });
     }
     const { license } = await cg.deleteLicense(lid);
-    await interaction.editReply({
-      embeds: [new EmbedBuilder().setColor(COLORS.ok).setDescription(`🗑 **${license.key}** silindi.`)],
-      components: [],
+    await sendView(interaction, interaction.user.id, {
+      model: { color: COLORS.ok, description: `🗑 **${license.key}** silindi.` },
     });
     await logAction(interaction.client, {
       color: COLORS.err,

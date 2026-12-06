@@ -17,5 +17,6 @@ export const config = {
   authorizedUserIds: idList(process.env.AUTHORIZED_USER_IDS),
   authorizedRoleIds: idList(process.env.AUTHORIZED_ROLE_IDS),
   logChannelId: process.env.LOG_CHANNEL_ID?.trim() || undefined,
-  dataDir: path.join(ROOT, 'data'),
+  // Testler kendi geçici klasörünü DATA_DIR ile belirtir; normalde data/ kullanılır.
+  dataDir: process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, 'data'),
 };

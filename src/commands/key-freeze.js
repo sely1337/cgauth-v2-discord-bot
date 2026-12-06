@@ -1,6 +1,7 @@
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
-import { COLORS, licenseEmbed } from '../discord/embeds.js';
+import { COLORS, licenseModel } from '../discord/embeds.js';
 import { logAction } from '../discord/log.js';
+import { sendView } from '../discord/ui.js';
 import { keyOption } from './shared.js';
 
 export default {
@@ -13,12 +14,12 @@ export default {
   // Not: Panelde dondurmayı geri alan bir işlem yok; açmak için süreyi düzenlemek gerekir.
   async execute(interaction, cg) {
     const { license, message } = await cg.freezeLicense(interaction.options.getString('anahtar', true));
-    await interaction.editReply({
-      embeds: [
-        licenseEmbed(license, { color: COLORS.info, title: '❄ Key donduruldu' }).setDescription(
-          `**${license.key}** artık doğrulamayı geçemez.${message ? `\nPanel mesajı: ${message}` : ''}`,
-        ),
-      ],
+    await sendView(interaction, interaction.user.id, {
+      model: licenseModel(license, {
+        color: COLORS.info,
+        title: '❄ Key donduruldu',
+        description: `**${license.key}** artık doğrulamayı geçemez.${message ? `\nPanel mesajı: ${message}` : ''}`,
+      }),
     });
     await logAction(interaction.client, {
       color: COLORS.warn,

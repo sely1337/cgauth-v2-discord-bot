@@ -1,7 +1,8 @@
-import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { respondWithApps } from '../discord/autocomplete.js';
 import { COLORS } from '../discord/embeds.js';
 import { logAction } from '../discord/log.js';
+import { sendView } from '../discord/ui.js';
 
 // "3 gün 4 saat" gibi özet süre metni; ikisi de boşsa süresiz.
 function durationText(days, hours) {
@@ -47,17 +48,15 @@ export default {
 
     // Key'ler kod bloğunda tek tek listelenir ki kolayca kopyalanabilsin.
     const keys = created.map((license) => license.key).join('\n');
-    const embed = new EmbedBuilder()
-      .setColor(COLORS.ok)
-      .setTitle(`✅ ${created.length} key oluşturuldu`)
-      .setDescription(`\`\`\`\n${keys}\n\`\`\``)
-      .addFields(
-        { name: 'Uygulama', value: created[0].app, inline: true },
-        { name: 'Süre', value: durationText(days, hours), inline: true },
-        { name: 'Bitiş', value: created[0].expires, inline: true },
-      );
-    if (note) embed.addFields({ name: 'Not', value: note });
-    await interaction.editReply({ embeds: [embed] });
+    const fields = [
+      { name: 'Uygulama', value: created[0].app, inline: true },
+      { name: 'Süre', value: durationText(days, hours), inline: true },
+      { name: 'Bitiş', value: created[0].expires, inline: true },
+    ];
+    if (note) fields.push({ name: 'Not', value: note });
+    await sendView(interaction, interaction.user.id, {
+      model: { color: COLORS.ok, title: `✅ ${created.length} key oluşturuldu`, description: `\`\`\`\n${keys}\n\`\`\``, fields },
+    });
 
     await logAction(interaction.client, {
       color: COLORS.ok,

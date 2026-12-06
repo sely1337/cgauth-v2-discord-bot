@@ -1,6 +1,7 @@
-import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
-import { COLORS, licenseEmbed } from '../discord/embeds.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { COLORS, licenseModel } from '../discord/embeds.js';
 import { logAction } from '../discord/log.js';
+import { sendView } from '../discord/ui.js';
 import { keyOption } from './shared.js';
 
 export default {
@@ -13,21 +14,20 @@ export default {
   async execute(interaction, cg) {
     const { before, license, changed } = await cg.resetHwid(interaction.options.getString('anahtar', true));
     if (!changed) {
-      return interaction.editReply({
-        embeds: [
-          licenseEmbed(license, { title: `↺ ${license.key}` }).setDescription(
-            'Bu key\'e zaten bir HWID bağlı değil, sıfırlanacak bir şey yok.',
-          ),
-        ],
+      return sendView(interaction, interaction.user.id, {
+        model: licenseModel(license, {
+          title: `↺ ${license.key}`,
+          description: 'Bu key\'e zaten bir HWID bağlı değil, sıfırlanacak bir şey yok.',
+        }),
       });
     }
 
-    await interaction.editReply({
-      embeds: [
-        licenseEmbed(license, { color: COLORS.ok, title: '↺ HWID sıfırlandı' }).setDescription(
-          `**${license.key}** artık yeni bir cihazdan kullanılabilir.\nEski HWID: ${before.hwid}`,
-        ),
-      ],
+    await sendView(interaction, interaction.user.id, {
+      model: licenseModel(license, {
+        color: COLORS.ok,
+        title: '↺ HWID sıfırlandı',
+        description: `**${license.key}** artık yeni bir cihazdan kullanılabilir.\nEski HWID: ${before.hwid}`,
+      }),
     });
     await logAction(interaction.client, {
       color: COLORS.warn,

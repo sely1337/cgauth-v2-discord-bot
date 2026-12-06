@@ -24,6 +24,7 @@ key oluşturma, silme, dondurma (freeze) ve HWID sıfırlama — hepsi Discord'd
 | `/hwid-reset` | Key'e bağlı HWID'i sıfırlar; key yeni cihazda kullanılabilir olur. |
 | `/key-bilgi` | Key'in durumunu, bitişini, HWID'ini ve notunu gösterir. |
 | `/cg-oturum` | Panel oturumunun ve uygulamaların durumunu gösterir. |
+| `/ui-mod` | Görünüm seçimi: otomatik (cihaza göre) / Components V2 / klasik embed. |
 
 Tüm komutlar yalnızca **yetkili kişilere** açıktır (aşağıya bakın) ve yanıtlar **gizli (ephemeral)** gelir;
 key'ler yalnızca senin göreceğin şekilde listelenir.
@@ -58,6 +59,22 @@ Autocomplete her tuş vuruşunda tetiklendiği için bot uygulama listesini **60
 önbelleğe alır — panelin 100 istek/saat limiti zarar görmez. Panele yeni uygulama
 eklediysen bir dakika içinde komutta görünür.
 
+### Görünüm: Components V2 ya da klasik embed
+
+Discord, interaction'ların **hangi cihazdan** yapıldığını bota söylemez. PlatformIndicators
+gibi BetterDiscord eklentileri bu bilgiyi kendi istemcisinin içindeki presence verisinden
+okur; botlar için aynı veri `Presence Intent` ile gelir. Bot kullanıcıların presence'ındaki
+`client_status` alanını takip eder ve şöyle karar verir:
+
+- Yalnızca mobil çevrimiçi → **klasik embed**
+- Masaüstü/web çevrimiçi → **Components V2** (renkli konteyner kutusu)
+- İkisi de açık, görünmez mod veya veri yok → **Components V2** (varsayılan)
+
+Bu bir tahmindir: presence, komutun gönderildiği cihazı değil anlık oturumları yansıtır.
+Her kullanıcı `/ui-mod` ile görünümü elle sabitleyebilir (`Otomatik` ile tespit tekrar
+açılır). Not: Components V2 mobil Discord uygulamalarında da düzgün render edilir; ayar
+tamamen zevk meselesidir.
+
 ### Panel iletişimi
 
 - Botun panele girişi tarayıcı gibi çalışır: kayıtlı `cgauth_user` çerezi + User-Agent ile
@@ -81,8 +98,11 @@ copy .env.example .env   # Windows (cmd); Git Bash'te: cp .env.example .env
 
 1. [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**.
 2. **Bot** sekmesi → **Reset Token** → token'ı `.env` içindeki `DISCORD_TOKEN`'a yaz.
-3. **General Information** → **Application ID**'yi `CLIENT_ID`'ye yaz.
-4. Botu sunucuna ekle: aşağıdaki URL'de `CLIENT_ID` yerine kendi ID'ni yaz ve tarayıcıda aç:
+3. Aynı sekmede **Privileged Gateway Intents** → **Presence Intent**'i aç — botun cihaz
+   tespiti (telefonda klasik embed, PC'de Components V2) bunu kullanır. Açmazsan bot yine
+   çalışır; sadece cihaz tespiti olmaz ve herkese Components V2 gösterilir.
+4. **General Information** → **Application ID**'yi `CLIENT_ID`'ye yaz.
+5. Botu sunucuna ekle: aşağıdaki URL'de `CLIENT_ID` yerine kendi ID'ni yaz ve tarayıcıda aç:
 
    ```
    https://discord.com/oauth2/authorize?client_id=CLIENT_ID&scope=bot+applications.commands&permissions=0
@@ -156,6 +176,8 @@ dondurma, HWID reset) o kanala kim yaptığı ve ne zaman yapıldığıyla birli
 | "Cloudflare isteği engelledi" | 1-2 dk bekleyip tekrar dene |
 | Komutlar Discord'da görünmüyor | `npm run deploy` çalıştırdın mı? Global kayıtta ~1 saat sürebilir; `GUILD_ID` yaz. |
 | `/key-olustur`'da uygulama listesi boş geliyor | Oturum doldu: `npm run giris`. Panele yeni uygulama eklediysen 1 dk bekle (önbellek). |
+| Telefonda V2 kutu görünümü hoşuma gitmiyor | `/ui-mod` → **Her zaman klasik embed** (ya da Otomatik'e al). |
+| Konsolda "Presence Intent kapalı" uyarısı | Developer Portal → Bot → Privileged Gateway Intents → Presence Intent'i aç. Açmazsan cihaz tespiti olmaz, herkese V2 gösterilir. |
 | "Bu komutu kullanma yetkin yok" | Administrator ol ya da `.env`'e ID'lerini ekle. |
 | `npm run giris` tarayıcı bulamıyor | `CHROME_PATH="C:\...\msedge.exe" npm run giris` |
 
